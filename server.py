@@ -35,6 +35,31 @@ def get_trips():
     return supabase("GET", "trips?select=id,name,days,price,description&order=id")
 
 
+FALLBACK_TRIPS = [
+    {
+        "id": 1,
+        "name": "Говийн гайхамшиг",
+        "days": 7,
+        "price": 2500000,
+        "description": "Хонгорын элс, Ёлын ам, Баянзагаар аялж, тэмээ унана.",
+    },
+    {
+        "id": 2,
+        "name": "Хөвсгөл нуурын амралт",
+        "days": 5,
+        "price": 1800000,
+        "description": "Цэнгэг усан нуурын эрэг дээр завиар зугаалж, морь унана.",
+    },
+    {
+        "id": 3,
+        "name": "Тэрэлжийн амралт",
+        "days": 2,
+        "price": 450000,
+        "description": "Улаанбаатараас ойрхон, Мэлхий хад үзэж, гэрт хононо.",
+    },
+]
+
+
 # 3. Нэг аяллыг карт болгох
 def trip_card(trip):
     price = f"{int(float(trip['price'])):,}".replace(",", " ")
@@ -60,7 +85,8 @@ def render_home():
             '<p class="status">Одоогоор аялал бүртгэгдээгүй байна.</p>'
     except Exception as error:
         print("Supabase алдаа:", error)
-        cards = '<p class="status">Аяллын мэдээллийг ачаалж чадсангүй. Түр хүлээгээд дахин оролдоно уу.</p>'
+        notice = '<p class="status">Supabase холболтгүй тул жишээ аяллуудыг харуулж байна.</p>'
+        cards = notice + "".join(trip_card(trip) for trip in FALLBACK_TRIPS)
     page = (PUBLIC_DIR / "index.html").read_text(encoding="utf-8")
     return page.replace("{{TRIPS}}", cards)
 
